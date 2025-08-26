@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Uploads</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <h1>Uploaded Photos</h1>
+  <div id="gallery"></div>
+
+  <script>
+    const API_BASE = "https://camera-backend-jz49.onrender.com"; // your backend
+
+    async function loadUploads() {
+      const res = await fetch(`${API_BASE}/files`);
+      const files = await res.json();
+
+      const gallery = document.getElementById("gallery");
+      gallery.innerHTML = "";
+
+      files.forEach(file => {
+        const img = document.createElement("img");
+        img.src = `${API_BASE}/uploads/${file}`;
+        img.style.width = "200px";
+        img.style.margin = "10px";
+        gallery.appendChild(img);
+      });
+    }
+
+    loadUploads();
+  </script>
+</body>
+</html>
