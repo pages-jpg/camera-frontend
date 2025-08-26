@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Camera App</title>
+  <style>
+    video, canvas, img {
+      max-width: 100%;
+      display: block;
+      margin: 10px auto;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📸 Camera App</h1>
+  
+  <video id="video" autoplay playsinline></video>
+  <button id="capture">Capture</button>
+  <canvas id="canvas" style="display:none;"></canvas>
+  <img id="photo" alt="Your photo will appear here">
+
+  <h2>Uploaded Photos</h2>
+  <div id="gallery"></div>
+
+  <script>
+    const API_BASE = "https://camera-backend-jz49.onrender.com"; // ✅ Your backend
+
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const photo = document.getElementById('photo');
+    const gallery = document.getElementById('gallery');
+
+    // ✅ Access camera
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => { video.srcObject = stream; })
+      .catch(err => console.error("Camera error:", err));
+
+    // ✅ Capture photo
+    document.getElementById('capture').addEventListener('click', async () => {
+      const context = canvas.getContext('2d');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg');
+      photo.src = dataUrl;
+
+      // Convert to Blob
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      const formData = new FormData();
+      formData.append("file", blob, "photo.jpg");
+
+      // ✅ Upload to backend
+      await fetch(`${API_BASE}/upload`, {
+        method: "POST",
+        body: formData
+      });
+
+      loadGallery();
+    });
+
+    // ✅ Load gallery
+    async function loadGallery() {
+      const res = await fetch(`${API_BASE}/files`);
+      const files = await res.json();
+      gallery.innerHTML = "";
+      files.forEach(file => {
+        const img = document.createElement("img");
+        img.src = `${API_BASE}/uploads/${file}`;
+        img.width = 200;
+        gallery.appendChild(img);
+      });
+    }
+
+    loadGallery();
+  </script>
+</body>
+</html>
